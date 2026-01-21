@@ -12,8 +12,10 @@
 const char *aff_path = "/usr/share/hunspell/en_US.aff";
 const char *dic_path = "/usr/share/hunspell/en_US.dic";
 
-#define START "\033[1m"
-#define STOP "\033[22m"
+const char *START = NULL;
+
+#define DEFAULT_START "\033[1m"
+#define STOP "\033[0m"
 
 #define SMALLBUF 80
 
@@ -209,6 +211,13 @@ int main(int argc, char **argv)
 	if (home) {
 		snprintf(buf, BUFSIZE, "%s/.dictionary", home);
 		local_dictionary(hunhandle, buf);
+	}
+
+	char *hc_typo_color = getenv("HUNCOLOR_TYPO_COLOR");
+	if (hc_typo_color && hc_typo_color[0] != 0) {
+		START = hc_typo_color;
+	} else {
+		START = DEFAULT_START;
 	}
 
 	if (fork()) {
